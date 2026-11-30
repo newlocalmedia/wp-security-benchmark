@@ -15,7 +15,7 @@ Licensed CC BY-SA 4.0.
 ## Writing Conventions
 
 - This document is the most comprehensive of three related WordPress security documents. It should include anything the companion Hardening Guide covers.
-- Terminology follows the [WP Security Style Guide](https://github.com/dknauss/wp-security-style-guide) glossary.
+- Terminology follows the [WP Security Style Guide](https://github.com/newlocalmedia/wp-security-style-guide) glossary.
 - "Dashboard" preferred over "admin panel" or "backend."
 - `wp-config.php` always in monospace backticks.
 - Acronyms spelled out on first use.
