@@ -1058,7 +1058,7 @@ location = /wp-cron.php {
 ```
 This is safe because WP-CLI executes PHP directly and does not use HTTP.
 
-> For the complete operational procedure — crontab installation, web server blocking, expected output, rollback, and escalation — see [WordPress Operations Runbook](https://github.com/dknauss/wordpress-runbook-template) §6.6.
+> For the complete operational procedure — crontab installation, web server blocking, expected output, rollback, and escalation — see [WordPress Operations Runbook](https://github.com/newlocalmedia/wordpress-runbook-template) §6.6.
 
 **Default Value:** `wp-cron.php` is enabled and triggered on every page load by default.
 
@@ -1101,7 +1101,7 @@ Install and configure `two-factor` (or an approved equivalent). Require 2FA enro
 The `two-factor` plugin provides enrollment and the login challenge but has no built-in setting that makes 2FA mandatory for a role. Enforcement requires an additional control: MFA enforced at a single sign-on identity provider, an approved plugin that enforces enrollment, or maintained custom code. Document which one is used.
 Recommended: Enforce 2FA as mandatory for admin roles with a grace period for initial setup.
 
-> For step-by-step WP-CLI installation, configuration, break-glass recovery, and operational verification of the `two-factor` plugin, see [WordPress Operations Runbook](https://github.com/dknauss/wordpress-runbook-template) §5.5.
+> For step-by-step WP-CLI installation, configuration, break-glass recovery, and operational verification of the `two-factor` plugin, see [WordPress Operations Runbook](https://github.com/newlocalmedia/wordpress-runbook-template) §5.5.
 
 **Default Value:** No 2FA is configured by default.
 
@@ -1311,7 +1311,7 @@ Block author archive enumeration at the web server level or with a plugin.
 
 **Description:** WordPress should require reauthentication (sudo mode) before performing sensitive administrative actions. Users should be challenged for their password (and 2FA) when they attempt destructive or high-risk operations. This can be achieved with [Fortress](https://github.com/snicco/fortress) or [wp-sudo](https://github.com/dknauss/wp-sudo) (disclosure: maintained by this document's editor). 
 
-**Rationale:** If a session is hijacked, reauthentication limits the damage the attacker can do with the stolen session. Gating critical operations ensures that even with a stolen browser cookie, the attacker cannot perform permanent or high-impact changes without knowing the user's password. See the [WordPress Security Hardening Guide](https://github.com/dknauss/wp-security-hardening-guide) §8.2 for the enterprise architecture rationale and the full list of recommended gated actions.
+**Rationale:** If a session is hijacked, reauthentication limits the damage the attacker can do with the stolen session. Gating critical operations ensures that even with a stolen browser cookie, the attacker cannot perform permanent or high-impact changes without knowing the user's password. See the [WordPress Security Hardening Guide](https://github.com/newlocalmedia/wp-security-hardening-guide) §8.2 for the enterprise architecture rationale and the full list of recommended gated actions.
 
 **Impact:** Requires a dedicated security solution (e.g., Fortress by Snicco) or an equivalent platform control. WordPress core does not natively enforce reauthentication for most admin actions. Managed platforms may provide this natively — for example, WordPress VIP requires step-up authentication (MFA reauthentication) before accessing higher-risk resources or performing sensitive, irreversible VIP Dashboard actions, with a one-hour unlock window.
 
@@ -1846,7 +1846,7 @@ Verify both commands report no modifications.
 2\. Install a file integrity monitoring plugin or configure server-level monitoring.
 3\. Alert on any unexpected file changes in `wp-includes/`, `wp-admin/`, and plugin directories.
 
-> For AIDE installation, database initialization, automated cron scheduling, and WordPress file-change detection commands, see [WordPress Operations Runbook](https://github.com/dknauss/wordpress-runbook-template) §5.6.
+> For AIDE installation, database initialization, automated cron scheduling, and WordPress file-change detection commands, see [WordPress Operations Runbook](https://github.com/newlocalmedia/wordpress-runbook-template) §5.6.
 
 **Default Value:** No integrity monitoring is configured by default.
 
@@ -2016,7 +2016,7 @@ Verify no security updates are pending.
 3\. Establish a maintenance schedule for manual update review (weekly minimum).
 4\. Deploy virtual patching for critical vulnerabilities that cannot be patched immediately.
 
-> For the complete update procedure with staging verification, rollback steps, and escalation criteria, see [WordPress Operations Runbook](https://github.com/dknauss/wordpress-runbook-template) §6.3.
+> For the complete update procedure with staging verification, rollback steps, and escalation criteria, see [WordPress Operations Runbook](https://github.com/newlocalmedia/wordpress-runbook-template) §6.3.
 
 **Default Value:** Plugin and theme auto-updates are disabled by default (can be enabled per-plugin).
 
@@ -2118,7 +2118,7 @@ For Cloud WAF:
 
 **Default Value:** No WAF is configured by default.
 
-**Note:** While this benchmark classifies WAF as Level 2, enterprise WordPress deployments should treat WAF as a baseline requirement. See the companion [WordPress Security Architecture and Hardening Guide](https://github.com/dknauss/wp-security-hardening-guide) for extended enterprise guidance.
+**Note:** While this benchmark classifies WAF as Level 2, enterprise WordPress deployments should treat WAF as a baseline requirement. See the companion [WordPress Security Architecture and Hardening Guide](https://github.com/newlocalmedia/wp-security-hardening-guide) for extended enterprise guidance.
 
 **References:**
 
@@ -2709,9 +2709,9 @@ When documenting Argon2 support, refer to the `wp_hash_password_algorithm` filte
 
 ## Related Documents
 
--   **[WordPress Security Architecture and Hardening Guide](https://github.com/dknauss/wp-security-hardening-guide)** — Enterprise-focused security architecture and hardening guide covering threat landscape, OWASP Top 10 coverage, server hardening, authentication, supply chain, incident response, and AI security. This benchmark's technical controls complement the Hardening Guide's broader strategic guidance.
--   **[WordPress Security Style Guide](https://github.com/dknauss/wp-security-style-guide)** — Principles, terminology, and formatting conventions for writing about WordPress security.
--   **[WordPress Operations Runbook](https://github.com/dknauss/wordpress-runbook-template)** — Operational procedures template for WordPress sysadmins and SREs, covering deployment, maintenance, backup, incident response, and disaster recovery.
+-   **[WordPress Security Architecture and Hardening Guide](https://github.com/newlocalmedia/wp-security-hardening-guide)** — Enterprise-focused security architecture and hardening guide covering threat landscape, OWASP Top 10 coverage, server hardening, authentication, supply chain, incident response, and AI security. This benchmark's technical controls complement the Hardening Guide's broader strategic guidance.
+-   **[WordPress Security Style Guide](https://github.com/newlocalmedia/wp-security-style-guide)** — Principles, terminology, and formatting conventions for writing about WordPress security.
+-   **[WordPress Operations Runbook](https://github.com/newlocalmedia/wordpress-runbook-template)** — Operational procedures template for WordPress sysadmins and SREs, covering deployment, maintenance, backup, incident response, and disaster recovery.
 -   **[WordPress Advanced Administration: Security](https://developer.wordpress.org/advanced-administration/security/)** — The official WordPress documentation for WordPress security, covering hardening, brute-force protection, HTTPS, backups, monitoring, and multi-factor authentication.
 -   **[WordPress Security White Paper](https://wordpress.org/about/security/)** — The official upstream document describing WordPress core security architecture, maintained at WordPress.org.
 
