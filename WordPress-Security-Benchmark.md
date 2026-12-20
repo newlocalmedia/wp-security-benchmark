@@ -15,15 +15,15 @@ The Benchmark is intended for system administrators, security engineers, DevOps 
 
 ## Target Technology
 
--   The latest WordPress release. As of October 7, 2026 that is WordPress 7.1.3 (7.1 was released on August 19, 2026). Only the most recent release is actively supported; security fixes for older branches (currently back to 4.7) are courtesy backports, not support. The controls in this edition were verified against WordPress 7.0 and reviewed for changes in 7.1. WordPress 7.2 is scheduled for December 8, 2026 and is not covered.
+-   The latest WordPress release. As of December 18, 2026 that is WordPress 7.2 (released December 8, 2026). Only the most recent release is actively supported; security fixes for older branches (currently back to 4.7) are courtesy backports, not support. The controls in this edition were verified against WordPress 7.0 and reviewed for changes in 7.1 and 7.2.
 
 -   Ubuntu 22.04+ / Debian 12+ (or equivalent RHEL/CentOS)
 
 -   Nginx 1.24+ or Apache 2.4+
 
--   PHP 8.3+ (validate PHP 8.4 in staging before production rollout)
+-   PHP 8.3+ (validate newer PHP versions in staging before production rollout; WordPress 7.2 is compatible with PHP 8.6)
 
--   MySQL 8.0+ or MariaDB 10.6+
+-   MySQL 8.4+ or MariaDB 10.11+
 
 **Note on Containerization:** While this benchmark assumes a traditional Linux stack, the principles and many of the configuration settings apply equally to containerized environments ([Docker](https://hub.docker.com/_/wordpress), [Kubernetes](https://kubernetes.io/docs/tutorials/stateful-application/mysql-wordpress-persistent-volume/)). In such cases, configurations should be injected via environment variables or secret management systems rather than direct file edits where possible.
 
@@ -147,7 +147,7 @@ add_header Permissions-Policy "geolocation=(), camera=(), microphone=()" always;
 ```
 add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline';" always;
 ```
-In WordPress 7.1 and later, the block editor processes images in the browser using a Web Worker loaded from a `blob:` URL. A policy without `worker-src 'self' blob:` blocks that worker and WordPress falls back to server-side processing, so the stricter policy above remains safe to deploy. Add `worker-src 'self' blob:` only if client-side media processing is wanted.
+In WordPress 7.1 and later, the block editor (and from 7.2 the Media Library grid, the Add New Media File screen, and the media modal on those screens) processes images in the browser using a Web Worker loaded from a `blob:` URL. A policy without `worker-src 'self' blob:` blocks that worker and WordPress falls back to server-side processing, so the stricter policy above remains safe to deploy. Add `worker-src 'self' blob:` only if client-side media processing is wanted.
 For Apache, use the Headers module:
 ```apache
 Header always set X-Content-Type-Options "nosniff"
@@ -734,7 +734,7 @@ general_log_file = /var/log/mysql/mysql-general.log
 **References:**
 
 - [MySQL General Query Log](https://dev.mysql.com/doc/refman/en/query-log.html)
-- [MySQL Log Destinations](https://dev.mysql.com/doc/mysql/8.0/en/log-destinations.html)
+- [MySQL Log Destinations](https://dev.mysql.com/doc/refman/8.4/en/log-destinations.html)
 
 ---
 
@@ -844,6 +844,11 @@ define( 'FORCE_SSL_ADMIN', true );
 $ grep -E 'WP_DEBUG|WP_DEBUG_DISPLAY|WP_DEBUG_LOG' /path/to/wp-config.php
 ```
 Verify `WP_DEBUG` and `WP_DEBUG_DISPLAY` are `false`.
+
+If `WP_DEBUG` is not defined, that is a finding: WordPress turns it on when `wp_get_environment_type()` is `development`, or from WordPress 7.2 `local`, and when `WP_DEVELOPMENT_MODE` is set. Check with:
+```
+$ wp eval 'echo wp_get_environment_type();' --path=/path/to/wordpress
+```
 If `WP_DEBUG_LOG` is enabled, verify the log path is outside the web root or blocked by the web server.
 
 **Remediation:**
@@ -858,7 +863,7 @@ If logging is needed, direct to a non-public path:
 define( 'WP_DEBUG_LOG', '/var/log/wordpress/debug.log' );
 ```
 
-**Default Value:** `WP_DEBUG = false` (secure by default). However, many deployment guides enable debug mode.
+**Default Value:** When undefined, `WP_DEBUG` defaults to `false`, unless the environment type is `development`, or from WordPress 7.2 `local`, or `WP_DEVELOPMENT_MODE` is set. However, many deployment guides enable debug mode.
 
 
 **References:**
@@ -949,6 +954,11 @@ $ grep 'WP_AUTO_UPDATE_CORE\|AUTOMATIC_UPDATER_DISABLED' /path/to/wp-config.php
 ```
 Verify `WP_AUTO_UPDATE_CORE` is not set to `false` and `AUTOMATIC_UPDATER_DISABLED` is not `true`.
 
+A `.svn`, `.git`, `.hg`, or `.bzr` directory in or above the WordPress root also disables automatic updates. From WordPress 7.2, so does a file with one of those names, as in a Git worktree or submodule. Verify that this prints `bool(false)`:
+```
+$ wp eval 'require_once ABSPATH . "wp-admin/includes/class-wp-upgrader.php"; var_dump( ( new WP_Automatic_Updater() )->is_vcs_checkout( ABSPATH ) );' --path=/path/to/wordpress
+```
+
 **Remediation:**
 
 Ensure `wp-config.php` does not contain:
@@ -960,7 +970,7 @@ Optionally, explicitly enable minor updates:
 define( 'WP_AUTO_UPDATE_CORE', 'minor' );
 ```
 
-**Default Value:** Minor auto-updates are enabled by default since WordPress 3.7.
+**Default Value:** Minor auto-updates are enabled by default since WordPress 3.7, unless WordPress detects a version-control checkout (see Audit).
 
 
 **References:**
@@ -1242,6 +1252,12 @@ $ curl -sI https://example.com/?author=1
 ```
 If the response is a 301 redirect to an author archive, enumeration is possible.
 
+On WordPress 7.2 and later, also request the random-post route for an author who has published posts:
+```
+$ curl -sI https://example.com/random/author/KNOWN-AUTHOR-SLUG/
+```
+If the response is a 302 redirect to a post, the route confirms which author slugs exist.
+
 **Remediation:**
 
 Require authentication for read access to the REST API users endpoint via a must-use plugin:
@@ -1289,7 +1305,7 @@ add_filter( 'rest_endpoints', function( $endpoints ) {
 } );
 ```
 This wraps core's permission check rather than replacing it or removing the routes. Anonymous read requests receive 401; authenticated requests are still decided by core, so the block editor's author lookups keep working for Editors, Authors, and Contributors, and the create, update, and delete handlers keep their original capability checks. Do not unset the users routes for every user without `list_users` (only Administrators have it by default), and do not replace the routes' permission callbacks with a single capability check.
-Block author archive enumeration at the web server level or with a plugin.
+Block author archive enumeration at the web server level or with a plugin. On WordPress 7.2 and later, also turn off random-post redirects with `add_filter( 'wp_enable_random_content_redirect', '__return_false' );` and flush rewrite rules. A web-server rule for `/author/` matches neither `/random/author/<slug>/` nor `/?author_name=<slug>&random`.
 
 **Default Value:** User data is publicly accessible via the REST API and author archives.
 
@@ -1365,22 +1381,21 @@ $ curl -s https://example.com/wp-json/wp/v2/users
 ```
 Verify public user enumeration is blocked or minimized per site policy.
 
+On WordPress 7.2 and later, also send an authenticated `GET` to the `core/users-query` ability as a user without `list_users`, on a site with at least one published author:
+```
+$ curl -s -u audit-subscriber:APPLICATION-PASSWORD https://example.com/wp-json/wp-abilities/v1/abilities/core/users-query/run
+```
+Verify that the authors and fields returned match site policy.
+
 **Remediation:**
 
 1. Keep public content routes required by your architecture.
 2. Block or harden user-enumeration and other sensitive routes.
 3. Use permission callbacks on custom endpoints.
 
-Example (must-use plugin) to block unauthenticated users endpoints:
-```php
-add_filter( 'rest_endpoints', function( $endpoints ) {
-    if ( ! current_user_can( 'list_users' ) ) {
-        unset( $endpoints['/wp/v2/users'] );
-        unset( $endpoints['/wp/v2/users/(?P<id>[\d]+)'] );
-    }
-    return $endpoints;
-} );
-```
+To require authentication for the users endpoints without removing them, use the must-use plugin in 5.4.
+
+On WordPress 7.2 and later, any logged-in user can also list public authors through the `core/users-query` ability (`/wp-json/wp-abilities/v1/abilities/core/users-query/run`). `core/users-query` is not affected by the 5.4 plugin.
 
 **Default Value:** Public REST endpoints are available by default.
 
@@ -2300,9 +2315,9 @@ Review custom AI integration code for direct output of AI-generated content with
 
 **Assessment Status:** Manual
 
-**Description:** Where the Abilities API is used (WordPress 6.9 and later; client-side integration from 7.0), code that can bypass or override an ability's permission check must be inventoried and reviewed, and every ability exposed to external clients must enforce authorization in its own `permission_callback`.
+**Description:** Where the Abilities API is used (WordPress 6.9 and later; client-side integration from 7.0), code that can bypass or override an ability's permission check must be inventoried and reviewed, and every ability exposed to external clients must enforce authorization through its own `required_capabilities`, `permission_callback`, or both.
 
-**Rationale:** Abilities are named operations that AI agents, automation tools, and plugins can discover and run. WordPress 7.1 added execution lifecycle filters that any active plugin or theme can hook. Two of them change authorization outcomes. `wp_ability_permission_result` can turn a denial from the ability's own `permission_callback` into an allow on every execution path, including the REST API; a callback that returns `true` lets even an unauthenticated request run a REST-exposed ability. `wp_pre_execute_ability` can return a result before input validation and the permission check run when code calls `WP_Ability::execute()` directly from PHP; it does not bypass the check on the core REST run endpoint, which validates input and checks permissions in its own permission callback before `execute()` is called. The same split holds for the other channels: WP-CLI's `wp ability run` calls `execute()` directly, so the filter bypasses the check there, while the MCP Adapter (0.7.0) checks permissions before executing, so it does not. WordPress 7.1 also added a `public` metadata flag that controls whether an ability is exposed to external clients such as the REST API. That flag, like `show_in_rest`, controls discovery and exposure only; the core dev note states that exposure flags must not be treated as a security boundary. In WordPress 7.1.3, the REST list endpoints require a logged-in user with the `read` capability and show every REST-exposed ability to any such user, whether or not that user may run it; abilities that are not REST-exposed return 404 on the REST list and run endpoints but remain executable from PHP. Exposure is decided per channel. The MCP Adapter (0.7.0) uses `meta.mcp.public` when set and otherwise inherits `public`, and ignores `show_in_rest`, so an ability hidden from REST with `show_in_rest => false` can still be exposed to MCP clients. WP-CLI (`wp ability list` and `wp ability run`) applies no exposure check: it lists every registered ability and runs any of them, subject to the permission check for the `--user` given.
+**Rationale:** Abilities are named operations that AI agents, automation tools, and plugins can discover and run. WordPress 7.1 added execution lifecycle filters that any active plugin or theme can hook. Two of them change authorization outcomes. `wp_ability_permission_result` can turn a denial from the ability's own `permission_callback` into an allow on every execution path, including the REST API; a callback that returns `true` lets even an unauthenticated request run a REST-exposed ability. `wp_pre_execute_ability` can return a result before input validation and the permission check run when code calls `WP_Ability::execute()` directly from PHP; it does not bypass the check on the core REST run endpoint, which validates input and checks permissions in its own permission callback before `execute()` is called. The same split holds for the other channels: WP-CLI's `wp ability run` calls `execute()` directly, so the filter bypasses the check there, while the MCP Adapter (0.7.0) checks permissions before executing, so it does not. WordPress 7.2 added `required_capabilities`, which are checked before `permission_callback`; an ability may declare either or both. `wp_ability_permission_result` can override a denial from either. WordPress 7.1 also added a `public` metadata flag that controls whether an ability is exposed to external clients such as the REST API. That flag, like `show_in_rest`, controls discovery and exposure only; the core dev note states that exposure flags must not be treated as a security boundary. In WordPress 7.1.3 and 7.2, the REST list endpoints require a logged-in user with the `read` capability and by default show every REST-exposed ability to any such user, whether or not that user may run it; abilities that are not REST-exposed return 404 on the REST list and run endpoints but remain executable from PHP. Exposure is decided per channel. The MCP Adapter (0.7.0) uses `meta.mcp.public` when set and otherwise inherits `public`, and ignores `show_in_rest`, so an ability hidden from REST with `show_in_rest => false` can still be exposed to MCP clients. WP-CLI (`wp ability list` and `wp ability run`) applies no exposure check: it lists every registered ability and runs any of them, subject to the permission check for the `--user` given.
 
 **Impact:** Requires a code inventory when plugins are added or updated. No runtime impact.
 
@@ -2325,17 +2340,17 @@ Where the `wp ability` command is installed (the `wp-cli/ability-command` packag
 # Plugin-dependent: requires the wp-cli/ability-command package.
 $ wp ability list --fields=name,public,show_in_rest
 ```
-If the MCP Adapter plugin is active, also review abilities that set `meta.mcp.public`. For each exposed ability, confirm the registering code supplies a `permission_callback` that checks a capability appropriate to what the ability does. A callback that only returns `true`, or only checks that the user is logged in, is a finding unless the ability returns non-sensitive data.
+If the MCP Adapter plugin is active, also review abilities that set `meta.mcp.public`. For each exposed ability, confirm the registering code declares `required_capabilities`, supplies a `permission_callback`, or both, and that they check a capability appropriate to what the ability does. A callback that only returns `true`, or only checks that the user is logged in, is a finding unless the ability returns non-sensitive data or enforces appropriate access checks on the objects and fields it returns, as `core/users-query` and `core/content-query` do.
 
 3. Confirm that logging attached to `wp_ability_invoked` does not record raw input. The action fires before validation and receives unfiltered input, which may contain secrets or personal data. Do not rely on it as a complete record of denied attempts: it fires inside `WP_Ability::execute()`, which the REST run endpoint and the MCP Adapter never reach for a request they reject. Denied WP-CLI runs are recorded, because WP-CLI calls `execute()` directly.
 
 **Remediation:**
 
-Remove or correct authorization overrides that are not justified. Add or tighten the `permission_callback` on each exposed ability. For abilities that should not be available to external clients, leave `public` unset (it defaults to `false`) and do not set `show_in_rest`. Give AI agents and automation tools a dedicated least-privilege account rather than an administrator's credentials (see 11.3).
+Remove or correct authorization overrides that are not justified. Add or tighten `required_capabilities`, the `permission_callback`, or both on each exposed ability. For abilities that should not be available to external clients, leave `public` unset (it defaults to `false`) and do not set `show_in_rest`. Give AI agents and automation tools a dedicated least-privilege account rather than an administrator's credentials (see 11.3).
 
-**Default Value:** Abilities are not exposed to external clients unless `public` or `show_in_rest` is set. WordPress core registers no callbacks on the lifecycle filters. The three core abilities are REST-exposed; `core/get-site-info` and `core/get-environment-info` require `manage_options`, and `core/get-user-info` is available to any logged-in user for their own account.
+**Default Value:** Abilities are not exposed to external clients unless `public` or `show_in_rest` is set. WordPress core registers no callbacks on the lifecycle filters. WordPress 7.2 registers six REST-exposed core abilities. `core/get-site-info` and `core/settings-get` require `manage_options`, and `core/get-environment-info` requires `view_site_health_checks`. Any logged-in user can run `core/get-user-info` for their own account, and `core/users-query` and `core/content-query`, which limit what they return to what that user may see. When active, the default theme, Ipsum, adds `ipsum/get-design-guide` (`edit_theme_options`). When active and set up with an API key, the bundled Akismet plugin adds two abilities that require `moderate_comments`.
 
-Behavior described in this control was verified on October 7, 2026 against WordPress 7.1.3 core code, the `wp-cli/ability-command` package (commit `c6112cc`), and MCP Adapter 0.7.0, on a test site.
+Behavior described in this control was verified on October 7, 2026 against WordPress 7.1.3 core code, the `wp-cli/ability-command` package (commit `c6112cc`), and MCP Adapter 0.7.0, on a test site. Reviewed against WordPress 7.2 core code on December 18, 2026.
 
 
 **References:**
@@ -2343,6 +2358,8 @@ Behavior described in this control was verified on October 7, 2026 against WordP
 - [New execution lifecycle filters for the Abilities API in WordPress 7.1](https://make.wordpress.org/core/2026/07/29/new-execution-lifecycle-filters-for-the-abilities-api-in-wordpress-7-1/)
 - [A unified public exposure flag for abilities in WordPress 7.1](https://make.wordpress.org/core/2026/08/04/a-unified-public-exposure-flag-for-abilities-in-wordpress-7-1/)
 - [Abilities API improvements in WordPress 7.1](https://make.wordpress.org/core/2026/07/31/abilities-api-improvements-in-wordpress-7-1/)
+- [Abilities API updates in WordPress 7.2](https://make.wordpress.org/core/2026/11/19/abilities-api-updates-in-wordpress-7-2/)
+- [Core abilities for content, users, and settings in WordPress 7.2](https://make.wordpress.org/core/2026/11/24/core-abilities-for-content-users-and-settings-in-wordpress-7-2/)
 
 ---
 

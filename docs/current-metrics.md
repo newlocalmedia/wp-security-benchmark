@@ -2,21 +2,21 @@
 
 This file is the single source of truth for architectural counts in the WordPress Security Benchmark. Check this file before writing any count in prose, and update it when adding or removing controls, sections, or structural elements.
 
-Last verified: 2026-11-02
+Last verified: 2026-12-20
 
 ## Architectural Facts
 
 | Fact | Value | Verification command | Last changed |
 |---|---:|---|---|
-| Document lines | 2722 | `wc -l WordPress-Security-Benchmark.md` | 2026-11-03 |
+| Document lines | 2739 | `wc -l WordPress-Security-Benchmark.md` | 2026-12-20 |
 | Major sections (H2) | 22 | `grep -cE '^## ' WordPress-Security-Benchmark.md` | v1.0 |
 | Security controls | 52 | `grep -cE '^#### [0-9]+\.[0-9]+' WordPress-Security-Benchmark.md` | 2026-11-02 |
 | Audit sections | 52 | `grep -c '\*\*Audit:\*\*' WordPress-Security-Benchmark.md` | 2026-11-02 |
 | Remediation sections | 52 | `grep -c '\*\*Remediation:\*\*' WordPress-Security-Benchmark.md` | 2026-11-02 |
-| Code fences (total) | 272 | `grep -c '^\`\`\`' WordPress-Security-Benchmark.md` | 2026-11-02 |
-| Opening fences (with language tag) | 38 | `grep -cE '^\`\`\`[a-z]' WordPress-Security-Benchmark.md` | 2026-11-02 |
+| Code fences (total) | 278 | `grep -c '^\`\`\`' WordPress-Security-Benchmark.md` | 2026-12-20 |
+| Opening fences (with language tag) | 37 | `grep -cE '^\`\`\`[a-z]' WordPress-Security-Benchmark.md` | 2026-12-20 |
 | Opening fences (with raw attribute tag) | 2 | `grep -cE '^\`\`\`\{' WordPress-Security-Benchmark.md` | v1.0 |
-| Bare closing fences | 232 | `grep -cE '^\`\`\`$' WordPress-Security-Benchmark.md` | 2026-11-02 |
+| Bare closing fences | 239 | `grep -cE '^\`\`\`$' WordPress-Security-Benchmark.md` | 2026-12-20 |
 | Table rows | 65 | `grep -cE '^\| ' WordPress-Security-Benchmark.md` | 2026-10-07 |
 | WP-CLI commands | 4 | `grep -cE '^\s*wp ' WordPress-Security-Benchmark.md` | v1.0 |
 | `[CUSTOMIZE: ...]` placeholders | 2 | `grep -c '\[CUSTOMIZE:' WordPress-Security-Benchmark.md` | v1.0 |
@@ -26,7 +26,7 @@ Last verified: 2026-11-02
 
 | Language | Count | Verification command |
 |---|---:|---|
-| PHP | 14 | `grep -c '^\`\`\`php' WordPress-Security-Benchmark.md` |
+| PHP | 13 | `grep -c '^\`\`\`php' WordPress-Security-Benchmark.md` |
 | Bash | 8 | `grep -c '^\`\`\`bash' WordPress-Security-Benchmark.md` |
 | Nginx | 6 | 2026-10-07 |
 | SQL | 5 | `grep -c '^\`\`\`sql' WordPress-Security-Benchmark.md` |
@@ -55,9 +55,9 @@ Last verified: 2026-11-02
 
 | Check | Expected | Verification command |
 |---|---|---|
-| Every control has an Audit section | 50 = 50 | `grep -c '\*\*Audit:\*\*' WordPress-Security-Benchmark.md` |
-| Every control has a Remediation section | 50 = 50 | `grep -c '\*\*Remediation:\*\*' WordPress-Security-Benchmark.md` |
-| Opening/closing fences balanced | 34 + 2 + 214 = 250 | Tagged openings + raw-attribute openings + bare fences = total code fences |
+| Every control has an Audit section | 52 = 52 | `grep -c '\*\*Audit:\*\*' WordPress-Security-Benchmark.md` |
+| Every control has a Remediation section | 52 = 52 | `grep -c '\*\*Remediation:\*\*' WordPress-Security-Benchmark.md` |
+| Opening/closing fences balanced | 37 + 2 + 239 = 278 | Tagged openings + raw-attribute openings + bare fences = total code fences |
 
 ## Verification Procedure
 
