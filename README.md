@@ -47,9 +47,9 @@ This benchmark is optimized for the following environment:
 | :--- | :--- | :--- |
 | **WordPress** | Current supported release | Latest Stable |
 | **OS** | Ubuntu 22.04+ / Debian 12+ | Latest LTS |
-| **PHP** | 8.3+ | 8.4 after staging validation |
+| **PHP** | 8.3+ | Newer versions after staging validation |
 | **Web Server** | Nginx 1.24+ / Apache 2.4+ | Latest |
-| **Database** | MySQL 8.0+ / MariaDB 10.6+ | Latest |
+| **Database** | MySQL 8.4+ / MariaDB 10.11+ | Latest |
 
 ---
 

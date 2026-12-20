@@ -8,6 +8,13 @@ All notable changes to the WordPress Security Benchmark.
 - Control 5.9, *Ensure public author identities do not disclose login names or email addresses* (Level 1, Automated). Control 5.4 closes the routes that list accounts, but WordPress still derives `display_name`, `nickname` and `user_nicename` from the login, so an email-address login appears in bylines, feeds, oEmbed, comments and author URLs. Adds an audit that prints account IDs only, a per-account fix, and a `wp_pre_insert_user_data` must-use plugin. The Benchmark now has 52 controls.
 
 ### Changed
+- Reviewed the controls for WordPress 7.2 and updated the target versions: WordPress 7.2, MySQL 8.4+, and MariaDB 10.11+. Recorded in `ai-assisted-docs/reviews/wordpress-7.2-delta-review-2026-12-18.md`.
+- Control 11.4: covers `required_capabilities` and the six core abilities in WordPress 7.2.
+- Control 5.4: adds an audit check and remediation for random-post redirects, new in WordPress 7.2, which can confirm author slugs.
+- Control 5.6: replaced the users-endpoint example, which removed the routes for Editors and Authors, with a pointer to the plugin in 5.4; adds an audit check for the `core/users-query` ability.
+- Control 4.3: an undefined `WP_DEBUG` is a finding, and the default value now names the environments where WordPress turns it on.
+- Control 4.5: adds an audit check for version-control checkouts, which disable automatic updates.
+- Control 1.2: the CSP note covers the media screens that process images in the browser from WordPress 7.2.
 - Regenerated the PDF, DOCX and EPUB files after the move to the newlocalmedia organization, so their repository links point to newlocalmedia (Generate Docs run 47882250609).
 - Regenerated the PDF, DOCX and EPUB files from the current Markdown, so they include control 5.9 and the control 5.2 changes. Regenerated again after the control 5.2 audit fix (#37), from Generate Docs run 41767318579.
 - Control 5.2: administrator accounts must not publish or comment while logged in, and each person who publishes gets an Author or Editor account. Adds an audit that counts published content by administrators and a WP-CLI step that reassigns it.
