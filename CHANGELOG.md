@@ -8,6 +8,7 @@ All notable changes to the WordPress Security Benchmark.
 - Control 5.9, *Ensure public author identities do not disclose login names or email addresses* (Level 1, Automated). Control 5.4 closes the routes that list accounts, but WordPress still derives `display_name`, `nickname` and `user_nicename` from the login, so an email-address login appears in bylines, feeds, oEmbed, comments and author URLs. Adds an audit that prints account IDs only, a per-account fix, and a `wp_pre_insert_user_data` must-use plugin. The Benchmark now has 52 controls.
 
 ### Changed
+- Regenerated the PDF, DOCX, and EPUB files with the WordPress 7.2 changes (Generate Docs run 50656582669).
 - Reviewed the controls for WordPress 7.2 and updated the target versions: WordPress 7.2, MySQL 8.4+, and MariaDB 10.11+. Recorded in `ai-assisted-docs/reviews/wordpress-7.2-delta-review-2026-12-18.md`.
 - Control 11.4: covers `required_capabilities` and the six core abilities in WordPress 7.2.
 - Control 5.4: adds an audit check and remediation for random-post redirects, new in WordPress 7.2, which can confirm author slugs.
