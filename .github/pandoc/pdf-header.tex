@@ -19,3 +19,8 @@
 \DeclareRobustCommand{\CodeFontArrow}{{\ttfamily\symbol{"2192}}}
 \newunicodechar{→}{\CodeFontArrow}
 \newunicodechar{✓}{\ding{51}}
+% Put fourth-level headings, such as control titles, on their own line.
+\makeatletter
+\@ifundefined{RedeclareSectionCommand}{}{%
+  \RedeclareSectionCommand[runin=false,afterskip=0.25\baselineskip]{paragraph}}
+\makeatother

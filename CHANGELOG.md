@@ -28,7 +28,8 @@ All notable changes to the WordPress Security Benchmark.
 
 ### Fixed
 - PDF: long code lines, addresses, and table entries wrap instead of running off the page, and options such as `--role` stay whole. The PDF is now built from the Markdown source instead of the Word file, in both the regular and release builds.
-- Numbered lists that followed a line of text directly now print as lists.
+- PDF: control titles print on their own line instead of running into “Profile Applicability.”
+- Numbered lists that followed a line of text directly, or had escaped numbers, now print as lists.
 - Control 5.2: the audit and remediation no longer use `--post_type=any`, which skips post types registered with `exclude_from_search` (such as bbPress topics and replies) and so undercounted administrator-owned content. Both now list public post types explicitly, the remediation names the statuses it moves and lists attachments separately, and the audit notes that it measures ownership, not who published. The remediation captures the post IDs once and reassigns that reviewed list, and the audit says it is site-level, pointing Multisite networks to control 13.1 for Super Admins.
 - Control 11.4: corrected after verification against WordPress 7.1.3 core. `wp_pre_execute_ability` bypasses the permission check only for direct PHP execution, not on the REST run endpoint; `wp_ability_permission_result` can allow even unauthenticated REST runs; `wp_ability_invoked` does not fire for REST-rejected requests. Added verified default values, and per-channel behavior for WP-CLI (`wp ability`) and MCP Adapter 0.7.0.
 - Corrected findings from the 2026-10-07 documentation review and verification round. Recorded in `ai-assisted-docs/reviews/rounds/2026-10-07/`.

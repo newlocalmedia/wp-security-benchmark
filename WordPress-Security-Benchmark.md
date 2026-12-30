@@ -36,7 +36,7 @@ The Benchmark is intended for system administrators, security engineers, DevOps 
 This benchmark defines two configuration profiles:
 
 | Level       | Description |
-| :---------- | :---------- |
+| :---------- | :---------------------------------------------------------------- |
 | **Level 1** | Essential security settings that can be implemented on any WordPress deployment with minimal impact on functionality or performance. These form a baseline security posture that every site should meet. Implementing Level 1 items should not significantly inhibit the usability of the technology. |
 | **Level 2** | Defense-in-depth settings intended for high-security environments. These recommendations may restrict functionality, require additional tooling, or involve operational overhead. They are appropriate for sites handling sensitive data, regulated industries, or high-value targets. |
 
@@ -1100,10 +1100,11 @@ This section addresses user authentication, session management, and role-based a
 **Audit:**
 
 This is a manual check. Verify that:
-1\. A 2FA plugin is installed and active.
-2\. Every administrator account has 2FA configured. Check each account; an active plugin does not show that any user has enrolled. With `two-factor` 0.17 or later: `wp two-factor status <user>`.
-3\. A control is in place that prevents an unenrolled administrator from using the Dashboard, and it has been tested with an unenrolled test account.
-4\. SMS-based 2FA is not used (vulnerable to SIM-swapping).
+
+1. A 2FA plugin is installed and active.
+2. Every administrator account has 2FA configured. Check each account; an active plugin does not show that any user has enrolled. With `two-factor` 0.17 or later: `wp two-factor status <user>`.
+3. A control is in place that prevents an unenrolled administrator from using the Dashboard, and it has been tested with an unenrolled test account.
+4. SMS-based 2FA is not used (vulnerable to SIM-swapping).
 
 **Remediation:**
 
@@ -1153,16 +1154,16 @@ The audit measures ownership, which is what the public record shows. It cannot s
 
 **Remediation:**
 
-1\. Audit existing administrator accounts.
-2\. Replace any account using a predictable username (e.g., `admin`) with a unique, non-guessable login. WP-CLI does not support changing `user_login` in place:
+1. Audit existing administrator accounts.
+2. Replace any account using a predictable username (e.g., `admin`) with a unique, non-guessable login. WP-CLI does not support changing `user_login` in place:
 ```
 $ wp user create <new-username> <new-user-email> --role=administrator --path=/path/to/wordpress
 $ wp user delete <old-user-id> --reassign=<new-user-id> --yes --path=/path/to/wordpress
 ```
-3\. Downgrade accounts that don't require full admin capabilities to Editor or a custom role.
-4\. Reserve one primary administrator account for break-glass emergencies.
-5\. Use custom roles with tailored capabilities for day-to-day operations.
-6\. Give each person who publishes a separate Author or Editor account, and reassign content that administrator accounts own. Use the `$types` list from the audit and name the statuses to move rather than relying on the default, which also matches attachments' `inherit` status and leaves trash and auto-drafts out. Capture the post IDs once, review that list, then reassign exactly those posts, so nothing changes between review and update. Review attachments separately:
+3. Downgrade accounts that don't require full admin capabilities to Editor or a custom role.
+4. Reserve one primary administrator account for break-glass emergencies.
+5. Use custom roles with tailored capabilities for day-to-day operations.
+6. Give each person who publishes a separate Author or Editor account, and reassign content that administrator accounts own. Use the `$types` list from the audit and name the statuses to move rather than relying on the default, which also matches attachments' `inherit` status and leaves trash and auto-drafts out. Capture the post IDs once, review that list, then reassign exactly those posts, so nothing changes between review and update. Review attachments separately:
 ```
 $ statuses=publish,future,draft,pending,private
 $ ids=$(wp post list --author=<admin-user-id> --post_type="$types" --post_status="$statuses" --format=ids --path=/path/to/wordpress | tr ' ' ',')
@@ -1427,16 +1428,17 @@ On WordPress 7.2 and later, any logged-in user can also list public authors thro
 **Audit:**
 
 This is a manual check. Verify that:
-1\. A password enforcement mechanism is active.
-2\. Test by attempting to set a simple 8-character password; verify it is rejected.
-3\. Verify the policy requires at least 15 characters.
+
+1. A password enforcement mechanism is active.
+2. Test by attempting to set a simple 8-character password; verify it is rejected.
+3. Verify the policy requires at least 15 characters.
 
 **Remediation:**
 
-1\. Install a security plugin that supports password policy enforcement.
-2\. Configure the policy to require a minimum of 15 characters.
-3\. Enable "pwned password" checks to block credentials found in previous data breaches.
-4\. Remove legacy requirements for symbols or numbers if they interfere with user-generated passphrases.
+1. Install a security plugin that supports password policy enforcement.
+2. Configure the policy to require a minimum of 15 characters.
+3. Enable "pwned password" checks to block credentials found in previous data breaches.
+4. Remove legacy requirements for symbols or numbers if they interfere with user-generated passphrases.
 
 **Default Value:** WordPress encourages strong passwords but does not strictly enforce a minimum length or check against breached lists by default.
 
@@ -1811,9 +1813,10 @@ This section addresses audit logging, activity monitoring, and intrusion detecti
 **Audit:**
 
 This is a manual check. Verify that:
-1\. An audit logging plugin is installed and active.
-2\. Logs capture login activity, content changes, and settings modifications.
-3\. Logs are retained for a period consistent with compliance requirements.
+
+1. An audit logging plugin is installed and active.
+2. Logs capture login activity, content changes, and settings modifications.
+3. Logs are retained for a period consistent with compliance requirements.
 
 **Remediation:**
 
@@ -1859,9 +1862,9 @@ Verify both commands report no modifications.
 
 **Remediation:**
 
-1\. Run `wp core verify-checksums` and `wp plugin verify-checksums` on a scheduled basis (daily recommended).
-2\. Install a file integrity monitoring plugin or configure server-level monitoring.
-3\. Alert on any unexpected file changes in `wp-includes/`, `wp-admin/`, and plugin directories.
+1. Run `wp core verify-checksums` and `wp plugin verify-checksums` on a scheduled basis (daily recommended).
+2. Install a file integrity monitoring plugin or configure server-level monitoring.
+3. Alert on any unexpected file changes in `wp-includes/`, `wp-admin/`, and plugin directories.
 
 > For AIDE installation, database initialization, automated cron scheduling, and WordPress file-change detection commands, see [WordPress Operations Runbook](https://github.com/newlocalmedia/wordpress-runbook-template) §5.6.
 
@@ -1988,10 +1991,10 @@ Verify each plugin is available in the WordPress.org repository or from a known 
 
 **Remediation:**
 
-1\. Audit all installed plugins and themes for their source.
-2\. Remove any plugins not traceable to a legitimate source.
-3\. Establish an approved plugin list for the organization.
-4\. Disable the built-in file editor by default (see 4.1: `DISALLOW_FILE_EDIT`). Use `DISALLOW_FILE_MODS` only for hardened profiles with external update workflows.
+1. Audit all installed plugins and themes for their source.
+2. Remove any plugins not traceable to a legitimate source.
+3. Establish an approved plugin list for the organization.
+4. Disable the built-in file editor by default (see 4.1: `DISALLOW_FILE_EDIT`). Use `DISALLOW_FILE_MODS` only for hardened profiles with external update workflows.
 
 **Default Value:** WordPress allows installation from any ZIP file by default.
 
@@ -2029,10 +2032,10 @@ Verify no security updates are pending.
 
 **Remediation:**
 
-1\. Enable auto-updates for plugins and themes where supported.
-2\. Subscribe to vulnerability notification services (Patchstack, Sucuri, WPScan, and Wordfence). Use the Exploit Prediction Scoring System (EPSS) alongside CVSS to prioritize remediation by real-world exploitability.
-3\. Establish a maintenance schedule for manual update review (weekly minimum).
-4\. Deploy virtual patching for critical vulnerabilities that cannot be patched immediately.
+1. Enable auto-updates for plugins and themes where supported.
+2. Subscribe to vulnerability notification services (Patchstack, Sucuri, WPScan, and Wordfence). Use the Exploit Prediction Scoring System (EPSS) alongside CVSS to prioritize remediation by real-world exploitability.
+3. Establish a maintenance schedule for manual update review (weekly minimum).
+4. Deploy virtual patching for critical vulnerabilities that cannot be patched immediately.
 
 > For the complete update procedure with staging verification, rollback steps, and escalation criteria, see [WordPress Operations Runbook](https://github.com/newlocalmedia/wordpress-runbook-template) §6.3.
 
