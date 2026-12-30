@@ -4,11 +4,15 @@ All notable changes to the WordPress Security Benchmark.
 
 ## Unreleased
 
+## 1.2.0 — 2026-12-30
+
 ### Added
 - Control 5.9, *Ensure public author identities do not disclose login names or email addresses* (Level 1, Automated). Control 5.4 closes the routes that list accounts, but WordPress still derives `display_name`, `nickname` and `user_nicename` from the login, so an email-address login appears in bylines, feeds, oEmbed, comments and author URLs. Adds an audit that prints account IDs only, a per-account fix, and a `wp_pre_insert_user_data` must-use plugin. The Benchmark now has 52 controls.
+- Control 11.4, *Ensure Abilities API authorization overrides are reviewed* (Level 2, Manual), covering the WordPress 7.1 lifecycle filters and `public` exposure flag.
+- §1.2: note on `worker-src` and WordPress 7.1 client-side media processing.
 
 ### Changed
-- Regenerated the PDF, DOCX, and EPUB files with the WordPress 7.2 changes (Generate Docs run 50656582669).
+- Rebuilt the PDF, DOCX, and EPUB files from the current Markdown. Repository links point to the newlocalmedia organization, and the PDF visual baselines were refreshed for the first time since March 2026.
 - Reviewed the controls for WordPress 7.2 and updated the target versions: WordPress 7.2, MySQL 8.4+, and MariaDB 10.11+. Recorded in `ai-assisted-docs/reviews/wordpress-7.2-delta-review-2026-12-18.md`.
 - Control 11.4: covers `required_capabilities` and the six core abilities in WordPress 7.2.
 - Control 5.4: adds an audit check and remediation for random-post redirects, new in WordPress 7.2, which can confirm author slugs.
@@ -16,15 +20,17 @@ All notable changes to the WordPress Security Benchmark.
 - Control 4.3: an undefined `WP_DEBUG` is a finding, and the default value now names the environments where WordPress turns it on.
 - Control 4.5: adds an audit check for version-control checkouts, which disable automatic updates.
 - Control 1.2: the CSP note covers the media screens that process images in the browser from WordPress 7.2.
-- Regenerated the PDF, DOCX and EPUB files after the move to the newlocalmedia organization, so their repository links point to newlocalmedia (Generate Docs run 47882250609).
-- Regenerated the PDF, DOCX and EPUB files from the current Markdown, so they include control 5.9 and the control 5.2 changes. Regenerated again after the control 5.2 audit fix (#37), from Generate Docs run 41767318579.
 - Control 5.2: administrator accounts must not publish or comment while logged in, and each person who publishes gets an Author or Editor account. Adds an audit that counts published content by administrators and a WP-CLI step that reassigns it.
+- Target Technology states the WordPress support policy.
+- `CONTRIBUTING.md` describes the current manual build and release flow. `CLAUDE.md` uses portable command names.
+- Updated `docs/current-metrics.md` for the above.
+- The PDF visual check runs on Ubuntu 24.04, because its locked Playwright version cannot install Chromium on 26.04.
 
 ### Fixed
+- PDF: long code lines, addresses, and table entries wrap instead of running off the page, and options such as `--role` stay whole. The PDF is now built from the Markdown source instead of the Word file, in both the regular and release builds.
+- Numbered lists that followed a line of text directly now print as lists.
 - Control 5.2: the audit and remediation no longer use `--post_type=any`, which skips post types registered with `exclude_from_search` (such as bbPress topics and replies) and so undercounted administrator-owned content. Both now list public post types explicitly, the remediation names the statuses it moves and lists attachments separately, and the audit notes that it measures ownership, not who published. The remediation captures the post IDs once and reassigns that reviewed list, and the audit says it is site-level, pointing Multisite networks to control 13.1 for Super Admins.
 - Control 11.4: corrected after verification against WordPress 7.1.3 core. `wp_pre_execute_ability` bypasses the permission check only for direct PHP execution, not on the REST run endpoint; `wp_ability_permission_result` can allow even unauthenticated REST runs; `wp_ability_invoked` does not fire for REST-rejected requests. Added verified default values, and per-channel behavior for WP-CLI (`wp ability`) and MCP Adapter 0.7.0.
-
-### Fixed
 - Corrected findings from the 2026-10-07 documentation review and verification round. Recorded in `ai-assisted-docs/reviews/rounds/2026-10-07/`.
 - §2: PHP audits query the PHP-FPM runtime and its pool overrides instead of the CLI interpreter.
 - §4.4: `xmlrpc_enabled` is described as a partial measure; the audit uses a POST request; the `system.multicall` amplification rationale is marked historical (fixed in WordPress 4.4).
@@ -36,16 +42,6 @@ All notable changes to the WordPress Security Benchmark.
 - §4.6 and §11.1: audits no longer print salts, keys, or option values.
 - §12.1: closes keyboard-interactive password authentication and audits the effective SSH configuration.
 - §3.1: uses `REVOKE ALL PRIVILEGES, GRANT OPTION FROM`.
-
-### Added
-- Control 11.4, *Ensure Abilities API authorization overrides are reviewed* (Level 2, Manual), covering the WordPress 7.1 lifecycle filters and `public` exposure flag. The Benchmark now has 51 controls.
-- §1.2: note on `worker-src` and WordPress 7.1 client-side media processing.
-
-### Changed
-- Regenerated the PDF, DOCX, and EPUB files from the corrected Markdown and refreshed the PDF visual baselines, which had not been updated since March 2026.
-- Target Technology names WordPress 7.1.3 as current (October 7, 2026), states the support policy, and notes that 7.2 (scheduled December 8, 2026) is not covered. Reviewed for 7.1 changes.
-- `CONTRIBUTING.md` describes the current manual build and release flow. `CLAUDE.md` uses portable command names.
-- Updated `docs/current-metrics.md` for the above.
 
 ## 1.1.1 — 2026-06-17
 

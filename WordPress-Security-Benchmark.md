@@ -2,8 +2,8 @@
 title: "WordPress Security Benchmark"
 subtitle: "Full Stack Hardening Guide — Current Supported WordPress Releases on Linux (Ubuntu/Debian)"
 editor: "Dan Knauss"
-date: "June 17, 2026"
-version: "1.1.1"
+date: "December 30, 2026"
+version: "1.2.0"
 
 ---
 
@@ -1334,6 +1334,7 @@ Block author archive enumeration at the web server level or with a plugin. On Wo
 **Audit:**
 
 This is a manual check. Verify that a reauthentication challenge is triggered for at least the following categories of actions:
+
 1. **Plugins & Themes:** Installation, deletion, and updates.
 2. **Users:** Creation, deletion, and role promotion (especially to Administrator).
 3. **Authentication:** Application password creation (to prevent persistent backdoors).
@@ -1462,6 +1463,7 @@ This is a manual check. Verify that:
 **Audit:**
 
 This is a manual check. Verify that:
+
 1. Custom roles are defined in a must-use plugin.
 2. Role definitions are stored in version control.
 3. Default role capabilities have been reviewed and unnecessary capabilities removed.
@@ -1888,6 +1890,7 @@ Verify both commands report no modifications.
 **Audit:**
 
 This is a manual check. Verify that:
+
 1. A server-level malware scanning tool is installed and active (e.g., Imunify360, Linux Malware Detect, ClamAV).
 2. Regular scans are scheduled (daily recommended).
 3. Scan results are reviewed and alerts are configured for detections.
@@ -2058,6 +2061,7 @@ Verify no security updates are pending.
 **Audit:**
 
 This is a manual check. Verify that:
+
 1. An SBOM document or automated generation process exists for the WordPress deployment.
 2. The SBOM is updated when plugins, themes, or core are added, updated, or removed.
 3. The SBOM is stored in a location accessible to the security team.
@@ -2115,6 +2119,7 @@ This section addresses the deployment and configuration of a Web Application Fir
 **Audit:**
 
 This is a manual check. Verify that:
+
 1. A WAF is active and blocking malicious requests (verify via logs or simulation).
 2. If using a server-level WAF, the OWASP Core Rule Set and WordPress Rule Exclusions are enabled.
 3. If using a Cloud WAF, the WordPress-specific protection profile is active.
@@ -2122,12 +2127,14 @@ This is a manual check. Verify that:
 **Remediation:**
 
 For server-level WAF:
+
 1. Install ModSecurity or Coraza with the OWASP Core Rule Set.
 2. Enable the WordPress exclusion rule set.
    - For OWASP CRS v3.x: Uncomment the WordPress exclusion rule in `crs-setup.conf`.
    - For OWASP CRS v4.x: Use the [WordPress Rule Exclusions Plugin](https://github.com/coreruleset/wordpress-rule-exclusions-plugin).
 
 For Cloud WAF:
+
 1. Route traffic through a provider such as Cloudflare, Akamai, or Sucuri.
 2. Enable Managed Rulesets related to WordPress and OWASP Top 10.
 
@@ -2162,6 +2169,7 @@ This section addresses backup strategy, offsite storage, and recovery procedures
 **Audit:**
 
 This is a manual check. Verify that:
+
 1. Automated backups are running on a defined schedule (daily minimum for most sites).
 2. Backups include both the database and the full file system (WordPress core, `wp-content/`, and `wp-config.php`).
 3. Backups are stored offsite, in a location inaccessible from the production server.
@@ -2216,6 +2224,7 @@ wp db query "SELECT option_name FROM $(wp db prefix)options WHERE option_value L
 # Run as the WordPress site user, not root.
 ```
 These commands report where possible keys are stored without copying the key values into terminal history, logs, tickets, or AI-assisted sessions.
+
 2. Verify API keys are defined as constants in `wp-config.php` or loaded from environment variables rather than relying on database-backed connector settings.
 3. Confirm `.gitignore` excludes `wp-config.php` and environment files.
 
@@ -2645,7 +2654,7 @@ For each network-activated plugin, verify that network-wide activation is necess
 The following table summarizes all recommendations in this benchmark.
 
 | **ID** | **Recommendation**                                  | **Level** | **Assessment** |
-| :--- | :-------------------------------------------------- | :-------- | :------------- |
+| :------ | :-------------------------------------------------- | :-------- | :------------- |
 | 1.1  | Ensure TLS 1.2+ is enforced                         | L1        | Automated      |
 | 1.2  | Ensure HTTP security headers are configured         | L1        | Automated      |
 | 1.3  | Ensure server tokens and version info are hidden    | L1        | Automated      |

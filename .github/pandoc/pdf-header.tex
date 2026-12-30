@@ -1,0 +1,21 @@
+% Wrap long code lines instead of letting them run off the page.
+\usepackage{fvextra}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{breaklines,breakanywhere,commandchars=\\\{\}}
+\RecustomVerbatimEnvironment{verbatim}{Verbatim}{breaklines,breakanywhere}
+% breakanywhere skips text inside macros, so mark the text of each highlighted
+% token as breakable too. Tectonic's fvextra predates breaknonspaceingroup.
+\makeatletter
+\newcommand{\MakeTokBreakable}[1]{%
+  \@ifundefined{#1}{}{%
+    \expandafter\let\csname Unbreakable#1\expandafter\endcsname\csname #1\endcsname
+    \expandafter\renewcommand\csname #1\endcsname[1]{%
+      \csname Unbreakable#1\endcsname{\FancyVerbBreakStart##1\FancyVerbBreakStop}}}}
+\@for\TokName:=NormalTok,StringTok,VerbatimStringTok,CommentTok,OtherTok,AttributeTok,VariableTok,FunctionTok\do{%
+  \expandafter\MakeTokBreakable\expandafter{\TokName}}
+\makeatother
+% The text font has no arrow and the code font has no check mark.
+\usepackage{pifont}
+\usepackage{newunicodechar}
+\DeclareRobustCommand{\CodeFontArrow}{{\ttfamily\symbol{"2192}}}
+\newunicodechar{→}{\CodeFontArrow}
+\newunicodechar{✓}{\ding{51}}
