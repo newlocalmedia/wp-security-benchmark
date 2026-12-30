@@ -97,7 +97,19 @@ jobs:
 
           pandoc "$md_file"             --reference-doc=".github/pandoc/reference.docx"             --toc --toc-depth=3             -o "$docx_file"
 
-          pandoc "$docx_file"             --from docx             --template eisvogel             --pdf-engine tectonic             --defaults ".github/pandoc/pdf-defaults.yaml"             --metadata "date=${display_date}"             --toc --toc-depth=3             -o "${base}.pdf"
+          # Build the PDF from Markdown: a DOCX round trip turns code blocks into
+          # paragraphs, and long lines then run off the page. --columns makes
+          # tables wider than 60 characters fit the text width.
+          pandoc "$md_file" \
+            --template eisvogel \
+            --include-in-header ".github/pandoc/pdf-header.tex" \
+            --lua-filter ".github/pandoc/pdf-inline-code.lua" \
+            --columns 60 \
+            --pdf-engine tectonic \
+            --defaults ".github/pandoc/pdf-defaults.yaml" \
+            --metadata "date=${display_date}" \
+            --toc --toc-depth=3 \
+            -o "${base}.pdf"
 
           pandoc "$docx_file"             --from docx             --css ".github/pandoc/epub.css"             --toc --toc-depth=3             --epub-title-page=false             --metadata "lang=en-US"             -o "${base}.epub"
 
