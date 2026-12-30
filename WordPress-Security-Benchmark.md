@@ -3,7 +3,7 @@ title: "WordPress Security Benchmark"
 subtitle: "Full Stack Hardening Guide — Current Supported WordPress Releases on Linux (Ubuntu/Debian)"
 editor: "Dan Knauss"
 date: "December 30, 2026"
-version: "1.2.0"
+version: "1.2.1"
 
 ---
 
@@ -1144,7 +1144,28 @@ $ wp user list --role=administrator --fields=ID,user_login,user_email --path=/pa
 ```
 Review the list. Verify that each admin account is actively needed and assigned to a specific individual.
 
-Count published content owned by administrator accounts across every public post type. Any result above zero is a finding. Do not use `--post_type=any`: WP-CLI passes it to `WP_Query`, which then skips every post type registered with `exclude_from_search`, including public types with bylines such as bbPress topics and replies. Do not filter by `post_type_supports( 'author' )` either: plugins can store a public author without declaring that support, and core declares it for site-building types that administrators are expected to own, such as templates, template parts, synced patterns and Customizer changesets. Attachments are left out here and reviewed in remediation step 6. These are site-level checks: `--role=administrator` lists one site's Administrators, not a network's Super Admins. On Multisite, run them on each site with `--url=<site-url>`, and audit Super Admins with control 13.1.
+That list comes from WordPress, so any plugin, theme, or must-use plugin can remove an account from it. It also leaves out accounts that hold administrator capabilities without the role. Read the accounts and roles from the database as well. Use a database client, not `wp db query`, which runs the site's `wp-config.php` first. Replace `wp_` with the site's table prefix:
+```sql
+SELECT u.ID, u.user_login, u.user_email, m.meta_key, m.meta_value
+FROM wp_users u
+LEFT JOIN wp_usermeta m ON m.user_id = u.ID AND m.meta_key LIKE '%capabilities'
+ORDER BY u.ID;
+
+SELECT option_value FROM wp_options WHERE option_name = 'wp_user_roles';
+```
+Each of these is a finding:
+
+- An account that has `administrator` in the database but is missing from the WP-CLI list.
+- An account with capabilities of its own, such as `manage_options`, listed beside or instead of its role.
+- A role other than Administrator that can manage options, users, plugins, themes, or files, unless that is documented.
+
+Treat a missing account as a sign of compromise. Stop the audit, leave the account in place, and preserve evidence before changing anything.
+
+> For evidence capture, scoping, and recovery, see [WordPress Operations Runbook](https://github.com/newlocalmedia/wordpress-runbook-template) §10.3.
+
+No check run on a compromised server can be fully trusted, including this one. If compromise is suspected, examine a copy of the database on a clean machine.
+
+Count published content owned by administrator accounts across every public post type. Any result above zero is a finding. Do not use `--post_type=any`: WP-CLI passes it to `WP_Query`, which then skips every post type registered with `exclude_from_search`, including public types with bylines such as bbPress topics and replies. Do not filter by `post_type_supports( 'author' )` either: plugins can store a public author without declaring that support, and core declares it for site-building types that administrators are expected to own, such as templates, template parts, synced patterns and Customizer changesets. Attachments are left out here and reviewed in remediation step 6. These are site-level checks: `--role=administrator` lists one site's Administrators, not a network's Super Admins. On Multisite, run them on each site with `--url=<site-url>`, repeat the roles query for each site's options table (`wp_2_options` with `wp_2_user_roles`, and so on), and audit Super Admins with control 13.1.
 ```
 $ types=$(wp eval 'echo implode( ",", array_diff( get_post_types( array( "public" => true ) ), array( "attachment" ) ) );' --path=/path/to/wordpress)
 $ admins=$(wp user list --role=administrator --format=ids --path=/path/to/wordpress | tr ' ' ',')
@@ -2591,6 +2612,15 @@ This section addresses security considerations specific to WordPress Multisite i
 $ wp super-admin list --path=/path/to/wordpress
 ```
 Review the list. Verify that each Super Admin account is actively needed and assigned to a specific individual.
+
+As with administrators (see 5.2), code on the site can change that list. Read it from the database as well, and look for a `$super_admins` list in `wp-config.php`, which overrides the database and does not appear in WP-CLI's list:
+```sql
+SELECT site_id, meta_value FROM wp_sitemeta WHERE meta_key = 'site_admins';
+```
+```
+$ grep -n 'super_admins' /path/to/wordpress/wp-config.php
+```
+A Super Admin who is missing from the WP-CLI list is a finding. Unless `$super_admins` is documented, treat it as a sign of compromise and follow 5.2.
 
 **Remediation:**
 

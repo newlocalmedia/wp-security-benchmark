@@ -2,21 +2,21 @@
 
 This file is the single source of truth for architectural counts in the WordPress Security Benchmark. Check this file before writing any count in prose, and update it when adding or removing controls, sections, or structural elements.
 
-Last verified: 2026-12-20
+Last verified: 2026-12-30
 
 ## Architectural Facts
 
 | Fact | Value | Verification command | Last changed |
 |---|---:|---|---|
-| Document lines | 2751 | `wc -l WordPress-Security-Benchmark.md` | 2026-12-30 |
+| Document lines | 2781 | `wc -l WordPress-Security-Benchmark.md` | 2026-12-30 |
 | Major sections (H2) | 22 | `grep -cE '^## ' WordPress-Security-Benchmark.md` | v1.0 |
 | Security controls | 52 | `grep -cE '^#### [0-9]+\.[0-9]+' WordPress-Security-Benchmark.md` | 2026-11-02 |
 | Audit sections | 52 | `grep -c '\*\*Audit:\*\*' WordPress-Security-Benchmark.md` | 2026-11-02 |
 | Remediation sections | 52 | `grep -c '\*\*Remediation:\*\*' WordPress-Security-Benchmark.md` | 2026-11-02 |
-| Code fences (total) | 278 | `grep -c '^\`\`\`' WordPress-Security-Benchmark.md` | 2026-12-20 |
-| Opening fences (with language tag) | 37 | `grep -cE '^\`\`\`[a-z]' WordPress-Security-Benchmark.md` | 2026-12-20 |
+| Code fences (total) | 284 | `grep -c '^\`\`\`' WordPress-Security-Benchmark.md` | 2026-12-30 |
+| Opening fences (with language tag) | 39 | `grep -cE '^\`\`\`[a-z]' WordPress-Security-Benchmark.md` | 2026-12-30 |
 | Opening fences (with raw attribute tag) | 2 | `grep -cE '^\`\`\`\{' WordPress-Security-Benchmark.md` | v1.0 |
-| Bare closing fences | 239 | `grep -cE '^\`\`\`$' WordPress-Security-Benchmark.md` | 2026-12-20 |
+| Bare closing fences | 243 | `grep -cE '^\`\`\`$' WordPress-Security-Benchmark.md` | 2026-12-30 |
 | Table rows | 65 | `grep -cE '^\| ' WordPress-Security-Benchmark.md` | 2026-10-07 |
 | WP-CLI commands | 4 | `grep -cE '^\s*wp ' WordPress-Security-Benchmark.md` | v1.0 |
 | `[CUSTOMIZE: ...]` placeholders | 2 | `grep -c '\[CUSTOMIZE:' WordPress-Security-Benchmark.md` | v1.0 |
@@ -29,7 +29,7 @@ Last verified: 2026-12-20
 | PHP | 13 | `grep -c '^\`\`\`php' WordPress-Security-Benchmark.md` |
 | Bash | 8 | `grep -c '^\`\`\`bash' WordPress-Security-Benchmark.md` |
 | Nginx | 6 | 2026-10-07 |
-| SQL | 5 | `grep -c '^\`\`\`sql' WordPress-Security-Benchmark.md` |
+| SQL | 7 | `grep -c '^\`\`\`sql' WordPress-Security-Benchmark.md` |
 | Apache | 4 | `grep -c '^\`\`\`apache' WordPress-Security-Benchmark.md` |
 | INI | 1 | `grep -c '^\`\`\`ini' WordPress-Security-Benchmark.md` |
 

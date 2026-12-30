@@ -4,6 +4,12 @@ All notable changes to the WordPress Security Benchmark.
 
 ## Unreleased
 
+## 1.2.1 — 2026-12-30
+
+### Changed
+- Control 5.2: the audit now reads accounts and roles from the database as well as from WP-CLI. Code on a compromised site can hide an administrator from `wp user list`, and `--role=administrator` misses accounts given administrator capabilities without the role. A missing account is treated as a sign of compromise, with a pointer to Operations Runbook §10.3.
+- Control 13.1: the audit now reads Super Admins from the database and checks `wp-config.php` for a `$super_admins` list, which overrides the database and does not appear in `wp super-admin list`.
+
 ## 1.2.0 — 2026-12-30
 
 ### Added
